@@ -4,49 +4,49 @@ import { useState, useRef, useEffect, useCallback } from "react";
 
 const QUESTIONS = [
   // PADAWAN 1-10
-  { text: "Quelle entreprise a créé le système d'exploitation Windows ?", answer: ["microsoft"], diff: "easy", diffLabel: "PADAWAN" },
-  { text: "Combien de bits dans un octet (byte) ?", answer: ["8"], diff: "easy", diffLabel: "PADAWAN" },
-  { text: "Quel langage est utilisé pour styliser les pages web ?", answer: ["css"], diff: "easy", diffLabel: "PADAWAN" },
-  { text: "Qui est le fondateur de Tesla et SpaceX ?", answer: ["elon musk","musk"], diff: "easy", diffLabel: "PADAWAN" },
+  { text: "Quel mob Minecraft échange des objets contre des émeraudes ?", answer: ["villageois"], diff: "easy", diffLabel: "PADAWAN" },
+  { text: "Dans LOL, quel objet mythique donnait un dash avant sa suppression ?", answer: ["galeforce"], diff: "easy", diffLabel: "PADAWAN" },
+  { text: "Qui a fondé Tesla et SpaceX ?", answer: ["elon musk","musk"], diff: "easy", diffLabel: "PADAWAN" },
   { text: "Quelle est la console portable la plus vendue de l'histoire ?", answer: ["nintendo ds","ds","game boy"], diff: "easy", diffLabel: "PADAWAN" },
   { text: "Dans quel jeu est apparu Mario pour la première fois ?", answer: ["donkey kong"], diff: "easy", diffLabel: "PADAWAN" },
-  { text: "Quelle est l'extension d'un fichier image JPEG ?", answer: ["jpg","jpeg",".jpg",".jpeg"], diff: "easy", diffLabel: "PADAWAN" },
-  { text: "Combien de touches compte un clavier AZERTY standard ?", answer: ["105","102","104","106"], diff: "easy", diffLabel: "PADAWAN" },
-  { text: "Quel moteur de recherche a pour logo un 'G' multicolore ?", answer: ["google"], diff: "easy", diffLabel: "PADAWAN" },
-  { text: "Que signifie l'acronyme HTML ?", answer: ["hypertext markup language"], diff: "easy", diffLabel: "PADAWAN" },
+  { text: "Dans Pokémon, quel type est immunisé contre les attaques Électrik ?", answer: ["sol","type sol","ground"], diff: "easy", diffLabel: "PADAWAN" },
+  { text: "Combien de touches sur un clavier QWERTZ standard ?", answer: ["105","102","104","106"], diff: "easy", diffLabel: "PADAWAN" },
+  { text: "En quelle année le Brésil a remporté sa dernière Coupe du Monde ?", answer: ["2002"], diff: "easy", diffLabel: "PADAWAN" },
+  { text: "Dans Wakfu, quel est le nom de la classe qui manipule le temps ?", answer: ["xélor","xelor"], diff: "easy", diffLabel: "PADAWAN" },
+  { text: "Quel pays a remporté le plus de Coupes du Monde de football ?", answer: ["brésil","bresil"], diff: "easy", diffLabel: "PADAWAN" },
   // CHASSEUR 11-20
-  { text: "Quel est le vrai nom de Batman ?", answer: ["bruce wayne"], diff: "medium", diffLabel: "CHASSEUR" },
-  { text: "Dans Pokémon, quel est le type de Dracolosse ?", answer: ["dragon vol","dragon flying","dragon"], diff: "medium", diffLabel: "CHASSEUR" },
+  { text: "Qui accompagne Sacha dans Pokémon la ligue Indigo ?", answer: ["pierre et ondine","ondine et pierre"], diff: "medium", diffLabel: "CHASSEUR" },
   { text: "En quelle année est sorti le premier iPhone ?", answer: ["2007"], diff: "medium", diffLabel: "CHASSEUR" },
   { text: "Quel langage de programmation a été créé par Guido van Rossum ?", answer: ["python"], diff: "medium", diffLabel: "CHASSEUR" },
   { text: "Que vaut 2 puissance 10 ?", answer: ["1024"], diff: "medium", diffLabel: "CHASSEUR" },
-  { text: "Quelle phrase culte Dark Vador dit-il à Luke ?", answer: ["je suis ton père","luke je suis ton père"], diff: "medium", diffLabel: "CHASSEUR" },
   { text: "Quelle commande Linux affiche le répertoire courant ?", answer: ["pwd"], diff: "medium", diffLabel: "CHASSEUR" },
-  { text: "Dans quel jeu vidéo retrouve-t-on Cloud Strife et Sephiroth ?", answer: ["final fantasy 7","final fantasy vii","ff7"], diff: "medium", diffLabel: "CHASSEUR" },
-  { text: "Quel est le protocole de transfert sécurisé de fichiers via SSH ?", answer: ["sftp","scp"], diff: "medium", diffLabel: "CHASSEUR" },
-  { text: "Combien de couleurs possède un cube Rubik's standard ?", answer: ["6"], diff: "medium", diffLabel: "CHASSEUR" },
+  { text: "Combien de combattants dans Super Smash Bros Ultimate avec les DLC ?", answer: ["86"], diff: "medium", diffLabel: "CHASSEUR" },
+  { text: "Combien de couleurs sur un Rubik's cube ?", answer: ["6"], diff: "medium", diffLabel: "CHASSEUR" },
+  { text: "Dans Pokémon, quel est le légendaire sur la boîte de Pokémon Rouge ?", answer: ["dracaufeu","charizard"], diff: "medium", diffLabel: "CHASSEUR" },
+  { text: "Quelle est la hauteur totale des mondes Minecraft ?", answer: ["384 blocs","384"], diff: "medium", diffLabel: "CHASSEUR" },
+  { text: "En Valais, quel est le nom du vin blanc le plus connu ?", answer: ["fendant"], diff: "medium", diffLabel: "CHASSEUR" },
   // NERD 21-30
-  { text: "Complexité temporelle du quicksort dans le meilleur cas ?", answer: ["o(n log n)","n log n"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
   { text: "Quelle est la première règle du Fight Club ?", answer: ["on ne parle pas du fight club","ne pas parler du fight club"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
-  { text: "Quel métal recouvre le squelette de Wolverine ?", answer: ["adamantium"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
-  { text: "En hexadécimal, quelle est la valeur de FF ?", answer: ["255"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
+  { text: "Quelle est la superficie de Penthalaz ?", answer: ["3.87 km2","3,87 km2","3.87","3,87"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
+  { text: "Quel bloc Minecraft permettait autrefois de dupliquer des objets via des bugs ?", answer: ["piston","les pistons","pistons"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
   { text: "Qui a inventé le World Wide Web ?", answer: ["tim berners-lee","berners-lee","timothy berners-lee"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
-  { text: "Quel numéro de port utilise HTTPS par défaut ?", answer: ["443"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
+  { text: "Quel Pokémon possède des formes basées sur les lettres de l'alphabet ?", answer: ["zarbi","unown"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
   { text: "Dans Dune, comment s'appelle la planète désertique ?", answer: ["arrakis"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
   { text: "Fréquence d'horloge du processeur Intel 4004 original ?", answer: ["740 khz","740khz","740"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
-  { text: "Dans quel film dit-on 'Avec grands pouvoirs viennent grandes responsabilités' ?", answer: ["spider-man","spiderman"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
-  { text: "Quelle structure de données utilise le principe LIFO ?", answer: ["pile","stack"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
+  { text: "Quel est le nom du premier jeu Pokémon sur Nintendo DS ?", answer: ["pokemon dash","pokémon dash"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
+  { text: "Dans Fullmetal Alchemist, quelle est la règle fondamentale de l'alchimie ?", answer: ["l'échange équivalent","échange équivalent","equivalence"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
+  { text: "Dans Attack on Titan, comment s'appelle l'équipement qui permet de voler ?", answer: ["odm","équipement odm","omni-directionnel","manœuvre tridimensionnelle"], diff: "hard", diffLabel: "NERD CONFIRMÉ" },
   // ÜBERGEEK 31-40
   { text: "Quelle est la masse atomique du plomb (Pb) en u.m.a. ?", answer: ["207","207.2","207,2"], diff: "expert", diffLabel: "ÜBERGEEK" },
-  { text: "Dans quel registre CPU est stocké le pointeur d'instruction en x86-64 ?", answer: ["rip"], diff: "expert", diffLabel: "ÜBERGEEK" },
   { text: "Quel théorème de Gödel stipule qu'il existe des vérités non démontrables ?", answer: ["théorème d'incomplétude","incomplétude","gödel"], diff: "expert", diffLabel: "ÜBERGEEK" },
   { text: "Longueur d'onde de la lumière verte (approximatif, en nm) ?", answer: ["550","540","530","520","560"], diff: "expert", diffLabel: "ÜBERGEEK" },
   { text: "Dans TCP/IP, quel en-tête indique le nombre de sauts restants ?", answer: ["ttl","time to live"], diff: "expert", diffLabel: "ÜBERGEEK" },
-  { text: "Quel est le nom du vaisseau d'Han Solo ?", answer: ["faucon millenium","millennium falcon","faucon millénium"], diff: "expert", diffLabel: "ÜBERGEEK" },
   { text: "En cryptographie RSA, que représente la lettre 'E' ?", answer: ["exposant public","public exponent","exposant"], diff: "expert", diffLabel: "ÜBERGEEK" },
   { text: "Capacité maximale théorique d'un DVD simple couche en Go ?", answer: ["4.7","4,7"], diff: "expert", diffLabel: "ÜBERGEEK" },
   { text: "Quel développeur a créé le noyau Linux en 1991 ?", answer: ["linus torvalds","torvalds"], diff: "expert", diffLabel: "ÜBERGEEK" },
   { text: "Quelle est la constante de Planck (valeur approchée en J·s) ?", answer: ["6.626e-34","6,626e-34","6.63e-34","6,63e-34"], diff: "expert", diffLabel: "ÜBERGEEK" },
+  { text: "Quelle est la distance parcourue par Artemis II lors de son vol d'avril 2026 ?", answer: ["1126922","1 126 922","1'126'922","1126922 km"], diff: "expert", diffLabel: "ÜBERGEEK" },
+  { text: "En parapente, que signifie SIV ?", answer: ["simulation d'incidents en vol","simulation incidents en vol"], diff: "expert", diffLabel: "ÜBERGEEK" },
 ];
 
 const GAGES = [
@@ -56,15 +56,17 @@ const GAGES = [
   { emoji: "🍴", label: "Surprise chef", text: "Goûte la surprise du chef… 😈 (préparée par le groupe !)" },
   { emoji: "💃", label: "Danse solo", text: "Danse solo 30 secondes, le groupe choisit la musique !" },
   { emoji: "🐔", label: "Imite poule", text: "Traverse la pièce en imitant une poule, à fond, avec les bruits !" },
+  { emoji: "🍺", label: "Cul sec !", text: "Cul sec ton verre sans t'arrêter !" },
   { emoji: "🤼", label: "Bras de fer", text: "Bras de fer contre le plus costaud du groupe. Tu perds → tu bois !" },
   { emoji: "🫦", label: "Compliment", text: "Tu fais un compliment ultra sérieux à un inconnu. Pas le choix !" },
+  { emoji: "🥃", label: "Shot vodka", text: "Un shot de vodka, maintenant, devant tout le monde !" },
   { emoji: "💬", label: "Accent imposé", text: "Tu parles avec l'accent que le groupe te choisit jusqu'à la prochaine question !" },
   { emoji: "🍋", label: "Citron pur", text: "Tu croques un quartier de citron sans grimacer. Tu grimaces → tu bois !" },
   { emoji: "🙌", label: "Mains dos", text: "Tu finis ton verre les mains dans le dos. Bonne chance !" },
   { emoji: "👃", label: "Fais rire", text: "Tu dois faire rire quelqu'un du groupe sans parler et sans le toucher. T'y arrives pas → tu bois !" },
 ];
 
-const SEG_COLORS = ["#ff2d55","#ff9f0a","#ffd60a","#00e676","#00e5ff","#bf5af2","#ff6b9d","#40c4ff","#ff6b35","#32d74b","#64d2ff","#ff375f"];
+const SEG_COLORS = ["#ff2d55","#ff9f0a","#ffd60a","#00e676","#00e5ff","#bf5af2","#ff6b9d","#40c4ff","#ff6b35","#32d74b","#64d2ff","#ff375f","#c84b31","#e8a020"];
 
 // ── NORMALIZE ─────────────────────────────────────────────────────────────────
 function norm(s) {
