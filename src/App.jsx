@@ -78,9 +78,14 @@ function norm(s) {
 // ── WHEEL COMPONENT ───────────────────────────────────────────────────────────
 function SpinWheel({ onResult }) {
   const canvasRef = useRef(null);
-  const angleRef = useRef(-Math.PI / 2); // start offset so seg 0 is at top
-  const spinningRef = useRef(false);
+  const angleRef = useRef(-Math.PI / 2);
+  const spinningRef = useRef(false); // true = roue en rotation libre
+  const stoppingRef = useRef(false); // true = phase de ralentissement
   const rafRef = useRef(null);
+  const autoStopRef = useRef(null);
+  const winnerIdxRef = useRef(null);
+  const speedRef = useRef(0);
+  const [phase, setPhase] = useState("idle"); // idle | spinning | stopping
   const N = GAGES.length;
   const ARC = (2 * Math.PI) / N;
 
@@ -160,45 +165,95 @@ function SpinWheel({ onResult }) {
     draw(angleRef.current);
   }, [draw]);
 
+  function getSegmentAtPointer(angle) {
+    const pointerAngle = 3 * Math.PI / 2;
+    const relative = ((pointerAngle - angle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+    return Math.floor(relative / ARC) % N;
+  }
+
+  function snapToSegmentCenter(idx) {
+    // Compute angle so segment idx is exactly at pointer (top)
+    const pointerAngle = 3 * Math.PI / 2;
+    return pointerAngle - (idx * ARC + ARC / 2);
+  }
+
   function handleSpin() {
-    if (spinningRef.current) return; // already spinning, ignore
-    spinningRef.current = true;
+    if (stoppingRef.current) return;
 
-    // Pick a random winner BEFORE spinning starts — player cannot influence it
-    const winnerIdx = Math.floor(Math.random() * N);
+    if (!spinningRef.current) {
+      // ── PHASE 1 : lancer la roue en rotation libre ──
+      spinningRef.current = true;
+      stoppingRef.current = false;
+      speedRef.current = 0.28 + Math.random() * 0.06; // vitesse initiale rapide
+      setPhase("spinning");
 
-    // Target angle: pointer (top = -PI/2) lands on center of winnerIdx segment
-    // segment i center is at startAngle + i*ARC + ARC/2
-    // We want: startAngle + winnerIdx*ARC + ARC/2 = -PI/2 (mod 2PI)
-    // So: targetAngle = -PI/2 - winnerIdx*ARC - ARC/2
-    const fullSpins = 8 + Math.floor(Math.random() * 5); // 8-12 full turns
-    const targetAngle = angleRef.current - fullSpins * 2 * Math.PI
-      - (angleRef.current % (2 * Math.PI))  // reset to 0 base
-      + (-Math.PI / 2 - winnerIdx * ARC - ARC / 2);
+      // Accélération progressive sur ~1s puis vitesse constante
+      const accelStart = performance.now();
+      const accelDuration = 800;
+      const topSpeed = speedRef.current;
 
+      function freeFrame(now) {
+        if (!spinningRef.current) return;
+        const t = Math.min((now - accelStart) / accelDuration, 1);
+        const currentSpeed = topSpeed * (0.4 + 0.6 * t); // démarre à 40% de la vitesse max
+        angleRef.current += currentSpeed;
+        draw(angleRef.current);
+        rafRef.current = requestAnimationFrame(freeFrame);
+      }
+      rafRef.current = requestAnimationFrame(freeFrame);
+
+      // Sécurité : arrêt automatique après 10 secondes
+      autoStopRef.current = setTimeout(() => {
+        if (spinningRef.current && !stoppingRef.current) {
+          triggerStop();
+        }
+      }, 10000);
+
+    } else {
+      // ── PHASE 2 : l'utilisateur appuie → on ralentit et on snap ──
+      triggerStop();
+    }
+  }
+
+  function triggerStop() {
+    if (stoppingRef.current) return;
+    stoppingRef.current = true;
+    spinningRef.current = false;
+    if (autoStopRef.current) clearTimeout(autoStopRef.current);
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    setPhase("stopping");
+
+    // Tirage du gagnant au moment du stop
+    const winnerIdx = getSegmentAtPointer(angleRef.current);
+    winnerIdxRef.current = winnerIdx;
+    const targetAngle = snapToSegmentCenter(winnerIdx);
+
+    // Normalise pour aller dans la bonne direction (toujours en avant)
+    let delta = targetAngle - (angleRef.current % (2 * Math.PI));
+    if (delta < 0) delta += 2 * Math.PI;
+    if (delta > Math.PI) delta -= 2 * Math.PI; // chemin le plus court
+    const finalAngle = angleRef.current + delta + 2 * Math.PI; // 1 tour de ralentissement
     const startAngle = angleRef.current;
-    const totalDelta = targetAngle - startAngle;
-    const duration = 3500 + Math.random() * 1000; // 3.5-4.5s
+    const totalDelta = finalAngle - startAngle;
+    const duration = 1800 + Math.random() * 400;
     const startTime = performance.now();
 
-    function easeOut(t) {
-      // Strong ease-out: starts very fast, ends slowly
-      return 1 - Math.pow(1 - t, 4);
-    }
+    function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
 
-    function frame(now) {
+    function stopFrame(now) {
       const elapsed = now - startTime;
       const t = Math.min(elapsed / duration, 1);
       angleRef.current = startAngle + totalDelta * easeOut(t);
       draw(angleRef.current);
       if (t < 1) {
-        rafRef.current = requestAnimationFrame(frame);
+        rafRef.current = requestAnimationFrame(stopFrame);
       } else {
-        spinningRef.current = false;
-        setTimeout(() => onResult(winnerIdx), 400);
+        stoppingRef.current = false;
+        setPhase("idle");
+        setTimeout(() => onResult(winnerIdxRef.current), 400);
       }
     }
-    rafRef.current = requestAnimationFrame(frame);
+    rafRef.current = requestAnimationFrame(stopFrame);
   }
 
   return (
@@ -219,22 +274,23 @@ function SpinWheel({ onResult }) {
       </div>
       <button
         onClick={handleSpin}
+        disabled={phase === "stopping"}
         style={{
-          background: spinningRef.current ? "#333350" : "#ffd60a",
-        pointerEvents: spinningRef.current ? "none" : "auto",
+          background: phase === "idle" ? "#ffd60a" : phase === "spinning" ? "#ff2d55" : "#333350",
           color: "#0a0a0f",
           border: "none",
           borderRadius: 3,
           padding: "14px 36px",
           fontFamily: "'Press Start 2P', monospace",
           fontSize: 11,
-          cursor: "pointer",
-          boxShadow: spinningRef.current ? "0 0 24px #ff2d55" : "0 0 24px #ffd60a",
+          cursor: phase === "stopping" ? "not-allowed" : "pointer",
+          boxShadow: phase === "spinning" ? "0 0 28px #ff2d55" : phase === "idle" ? "0 0 24px #ffd60a" : "none",
           transition: "all 0.15s",
           letterSpacing: 1,
+          opacity: phase === "stopping" ? 0.5 : 1,
         }}
       >
-        {spinningRef.current ? "🎡 EN COURS…" : "▶ LANCER !"}
+        {phase === "idle" ? "▶ LANCER !" : phase === "spinning" ? "⏹ STOP !" : "⏳ RALENTIT…"}
       </button>
     </div>
   );
